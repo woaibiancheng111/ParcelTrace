@@ -1,0 +1,152 @@
+{
+  "model": "qwen2.5:0.5b",
+  "adapter": "Ollama /v1/chat/completions",
+  "cases": [
+    {
+      "id": "PT-61021",
+      "code": "pickup_gap",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 0,
+          "via": "model"
+        },
+        {
+          "tool": "coverage",
+          "title": "核实数据水位",
+          "count": 2,
+          "via": "model"
+        },
+        {
+          "tool": "warehouse",
+          "title": "读取仓内扫描",
+          "count": 2,
+          "via": "policy"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    },
+    {
+      "id": "PT-61022",
+      "code": "warehouse_late",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 0,
+          "via": "model"
+        },
+        {
+          "tool": "coverage",
+          "title": "核实数据水位",
+          "count": 2,
+          "via": "model"
+        },
+        {
+          "tool": "warehouse",
+          "title": "读取仓内扫描",
+          "count": 1,
+          "via": "policy"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    },
+    {
+      "id": "PT-61023",
+      "code": "stalled",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 2,
+          "via": "model"
+        },
+        {
+          "tool": "coverage",
+          "title": "核实数据水位",
+          "count": 2,
+          "via": "model"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    },
+    {
+      "id": "PT-61024",
+      "code": "unknown",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 0,
+          "via": "model"
+        },
+        {
+          "tool": "coverage",
+          "title": "核实数据水位",
+          "count": 2,
+          "via": "model"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    },
+    {
+      "id": "PT-61025",
+      "code": "exception",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 2,
+          "via": "model"
+        },
+        {
+          "tool": "coverage",
+          "title": "核实数据水位",
+          "count": 2,
+          "via": "model"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    },
+    {
+      "id": "PT-61026",
+      "code": "on_track",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 1,
+          "via": "model"
+        },
+        {
+          "tool": "coverage",
+          "title": "核实数据水位",
+          "count": 2,
+          "via": "model"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    },
+    {
+      "id": "PT-61027",
+      "code": "delivered",
+      "steps": [
+        {
+          "tool": "carrier",
+          "title": "读取承运轨迹",
+          "count": 1,
+          "via": "model"
+        }
+      ],
+      "planner": "hybrid",
+      "fallback": false
+    }
+  ]
+}

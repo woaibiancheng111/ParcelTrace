@@ -1,0 +1,14 @@
+{
+  "base_scenarios": 16,
+  "cases": 64,
+  "correct": 64,
+  "exact_citations": 64,
+  "without_watermarks_correct": 48,
+  "without_watermarks_false_incidents": 16,
+  "tool_call_histogram": {
+    "1": 8,
+    "2": 32,
+    "3": 24
+  },
+  "errors": []
+}

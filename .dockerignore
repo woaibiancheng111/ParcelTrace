@@ -1,0 +1,6 @@
+*
+!parcel
+!parcel/*.py
+!web
+!web/*
+!requirements.txt

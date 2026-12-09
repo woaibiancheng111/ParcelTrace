@@ -1,0 +1,17 @@
+{
+  "id": "INTERVIEW-001",
+  "route": "杭州临平 → 南京江宁",
+  "due": "2026-11-11T02:00:00Z",
+  "as_of": "2026-11-11T10:00:00Z",
+  "warehouse_through": "2026-11-11T10:00:00Z",
+  "carrier_through": "2026-11-11T02:00:00Z",
+  "scans": [
+    {
+      "id": "4-1",
+      "source": "warehouse",
+      "kind": "handover",
+      "at": "2026-11-11T03:00:00Z",
+      "site": "杭州临平"
+    }
+  ]
+}
