@@ -1,0 +1,27 @@
+{
+  "initial_verified": 7,
+  "after_corruption": 7,
+  "after_restart": 9,
+  "after_disconnect": 9,
+  "published_cases": 3,
+  "reports": [
+    "on_track",
+    "pickup_gap",
+    "on_track"
+  ],
+  "range_reads": [
+    [
+      3,
+      4
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      10,
+      11
+    ]
+  ],
+  "browser": true
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>批次对账 · ParcelTrace</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/desk.css" />
+    <link rel="stylesheet" href="/lab.css" />
+  </head>
+  <body>
+    <header>
+      <b class="brand"><i>↗</i> ParcelTrace</b><span>批次对账</span
+      ><a href="/">运单调查台</a>
+    </header>
+    <main class="lab">
+      <aside>
+        <h2>承运商归档联调</h2>
+        <p>源端封账后推送分片。先验证连续性，再把运单交给调查 Agent。</p>
+        <label for="mode">模拟源端行为</label
+        ><select id="mode">
+          <option value="corrupt_once">首次返回损坏分片</option>
+          <option value="unavailable_once">首次返回 503</option>
+          <option value="clean">正常补传</option>
+        </select>
+        <button class="action" id="open">接收新批次</button
+        ><label for="history">恢复最近会话</label
+        ><select id="history">
+          <option value="">选择已保存的会话</option>
+        </select>
+      </aside>
+      <article>
+        <div class="ticket">
+          <strong>承运回执 / 华东分拨</strong>
+          <h1>封账完整性检查</h1>
+          <p>最大分片号已到，不代表中间的包都到了。</p>
+          <div class="ticketfoot">
+            模拟归档源 · 独立 HTTP 服务 · SHA-256 清单校验
+          </div>
+        </div>
+        <div id="status" role="status"></div>
+        <div id="body">
+          <section>
+            <h2>等待批次</h2>
+            <p>点击「接收新批次」，检查收到的分片和源端声明之间的缺口。</p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <script src="/ask.js"></script>
+    <script src="/lab.js"></script>
+  </body>
+</html>

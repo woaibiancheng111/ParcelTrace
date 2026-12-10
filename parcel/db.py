@@ -46,21 +46,22 @@ class Store:
         )
 
     def ingest(self, m):
-        raw = m.model_dump_json()
         with self.tx() as c:
-            cur = c.execute(
-                "INSERT OR IGNORE INTO cases(id,snapshot) VALUES(?,?)", (m.id, raw)
-            )
-            if cur.rowcount:
-                self.audit(c, m.id, "import", "desk", "导入冻结快照")
-            elif (
-                c.execute("SELECT snapshot FROM cases WHERE id=?", (m.id,)).fetchone()[
-                    0
-                ]
-                != raw
-            ):
-                raise Conflict("该编号已有不同快照，请使用新的快照编号。")
-            return bool(cur.rowcount)
+            return self.ingest_tx(c, m)
+
+    def ingest_tx(self, c, m):
+        raw = m.model_dump_json()
+        cur = c.execute(
+            "INSERT OR IGNORE INTO cases(id,snapshot) VALUES(?,?)", (m.id, raw)
+        )
+        if cur.rowcount:
+            self.audit(c, m.id, "import", "desk", "导入冻结快照")
+        elif (
+            c.execute("SELECT snapshot FROM cases WHERE id=?", (m.id,)).fetchone()[0]
+            != raw
+        ):
+            raise Conflict("该编号已有不同快照，请使用新的快照编号。")
+        return bool(cur.rowcount)
 
     def detail(self, id):
         with self.tx() as c:

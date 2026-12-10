@@ -1,0 +1,89 @@
+.lab {
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  max-width: 1200px;
+}
+.lab aside {
+  border-right: 1px solid var(--line);
+  padding-right: 22px;
+}
+.lab aside label {
+  font-size: 13px;
+  display: block;
+  font-weight: 650;
+  margin-top: 20px;
+}
+.lab aside p {
+  color: var(--muted);
+  margin-top: 8px;
+}
+.lab select {
+  font: inherit;
+  width: 100%;
+  margin: 6px 0 12px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  padding: 7px;
+}
+.packets {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin: 16px 0;
+}
+.packets span {
+  text-align: center;
+  padding: 8px 1px;
+  background: #d4e7e7;
+  border-bottom: 3px solid #438477;
+  font-weight: 600;
+}
+.packets span.lost {
+  background: repeating-linear-gradient(45deg, #fff7e7 0 6px, #ffedc8 6px 9px);
+  border-bottom: 3px dashed #91651a;
+}
+.lab #status:not(:empty) {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-left: 4px solid #c08924;
+  background: #fff7e7;
+}
+.lab li {
+  padding: 3px 0;
+}
+.lab .row {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lab #body section {
+  overflow-wrap: anywhere;
+}
+.lab .actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lab .secondary {
+  padding: 8px 14px;
+}
+.lab .history {
+  list-style: none;
+  padding: 0;
+}
+.identity {
+  font: 12px monospace;
+}
+.lab a {
+  color: #164e87;
+}
+@media (max-width: 820px) {
+  .lab {
+    grid-template-columns: 1fr;
+  }
+  .lab aside {
+    border: 0;
+  }
+  .packets {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

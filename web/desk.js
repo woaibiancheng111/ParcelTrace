@@ -150,4 +150,6 @@ $("#upload").onchange = async (e) => {
     e.target.value = "";
   }
 };
-refresh().catch((e) => notice(e.message));
+refresh(new URLSearchParams(location.search).get("case")).catch((e) =>
+  notice(e.message),
+);

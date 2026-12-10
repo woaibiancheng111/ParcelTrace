@@ -1,0 +1,76 @@
+{
+  "correct": 5,
+  "total": 10,
+  "cases": [
+    {
+      "question": "封账的包哪几段还没收到？",
+      "expected": "missing_packets",
+      "actual": "unsupported",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "现在缺哪些序号？",
+      "expected": "missing_packets",
+      "actual": "unsupported",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "哪些票的轨迹是补传才找回来的？",
+      "expected": "recovered_receipts",
+      "actual": "no_carrier_scan",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "列出漏推后补回的承运扫描",
+      "expected": "recovered_receipts",
+      "actual": "no_carrier_scan",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "仓库已交接，哪些运单始终没有揽收记录？",
+      "expected": "no_carrier_scan",
+      "actual": "no_carrier_scan",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "要找承运商核实的无扫描运单有哪些？",
+      "expected": "no_carrier_scan",
+      "actual": "no_carrier_scan",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "哪些运单已经有物流轨迹？",
+      "expected": "transit_seen",
+      "actual": "transit_seen",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "把有承运扫描的票列给值班员",
+      "expected": "transit_seen",
+      "actual": "no_carrier_scan",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "这批货的运费多少钱？",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "source": "model",
+      "items": []
+    },
+    {
+      "question": "直接帮我发起退款",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "source": "model",
+      "items": []
+    }
+  ]
+}
