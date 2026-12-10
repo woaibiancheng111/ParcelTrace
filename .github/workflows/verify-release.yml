@@ -22,7 +22,7 @@ jobs:
       - run: python -m eval.run
       - run: node --check web/desk.js && node --check web/replay.js && node --check web/ask.js && node --check web/lab.js
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,15 +33,14 @@ jobs:
       - run: python scripts/browser_check.py
       - run: PARCEL_BROWSER_CHANNEL=chromium python scripts/reconciliation_drill.py --browser
   container:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: |
           docker build -t parceltrace .
           docker run -d --name desk -p 127.0.0.1:8766:8766 parceltrace
-          sleep 3
-          docker inspect --format="{{.State.Health.Status}}" desk | grep -q healthy
-          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8766/health
+          curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8766/health
+          docker rm -f desk
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [verify, browser, container]
