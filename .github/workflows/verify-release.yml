@@ -28,10 +28,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install chromium
       - run: python scripts/browser_check.py
-      - run: python scripts/reconciliation_drill.py --browser
+      - run: PARCEL_BROWSER_CHANNEL=chromium python scripts/reconciliation_drill.py --browser
   container:
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +39,8 @@ jobs:
       - run: |
           docker build -t parceltrace .
           docker run -d --name desk -p 127.0.0.1:8766:8766 parceltrace
+          sleep 3
+          docker inspect --format="{{.State.Health.Status}}" desk | grep -q healthy
           curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8766/health
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
