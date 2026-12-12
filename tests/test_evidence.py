@@ -73,6 +73,69 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "references"):
             verify(document)
 
+    def test_valid_pending_rejected_and_review_free_workflows(self):
+        document = self.export().json()
+        self.assertEqual(verify(document)["status"], "pending")
+        self.client.post(
+            self.url + "/review",
+            json={"version": 2, "decision": "reject", "reviewer": "shift-b", "note": "hold"},
+        ).raise_for_status()
+        self.assertEqual(verify(self.client.get(self.url + "/evidence").json())["status"], "rejected")
+        normal = demos()[-1]
+        self.client.post("/api/cases", json=normal.model_dump(mode="json")).raise_for_status()
+        url = "/api/cases/" + normal.id
+        with patch.dict(os.environ, {"PARCEL_MODEL_URL": ""}):
+            self.client.post(url + "/run").raise_for_status()
+        document = self.client.get(url + "/evidence").json()
+        self.assertEqual(verify(document)["status"], "closed")
+        for field, value in (("status", "pending"), ("version", 3), ("workorder", {})):
+            with self.subTest(field=field):
+                forged = copy.deepcopy(document)
+                forged["payload"][field] = value
+                forged["sha256"] = checksum(forged["payload"])
+                with self.assertRaises(ValueError):
+                    verify(forged)
+
+    def test_resigned_workflow_forgery_is_rejected(self):
+        document = self.export().json()
+        self.client.post(
+            self.url + "/review",
+            json={"version": 2, "decision": "approve", "reviewer": "shift-a", "note": "ok"},
+        ).raise_for_status()
+        approved = self.client.get(self.url + "/evidence").json()
+        mutations = [
+            (document, ("status",), "approved"),
+            (document, ("status",), "new"),
+            (document, ("version",), 3),
+            (document, ("version",), True),
+            (document, ("workorder",), {"id": "WO-" + self.manifest.id}),
+            (approved, ("workorder",), None),
+            (approved, ("workorder", "id"), "WO-other"),
+            (approved, ("workorder", "case_id"), "other"),
+            (approved, ("workorder", "action"), "other"),
+            (approved, ("audit",), approved["payload"]["audit"][:2]),
+            (approved, ("audit", 2, "event"), "reject"),
+            (approved, ("audit", 0, "case_id"), "other"),
+            (approved, ("audit", 0, "seq"), 0),
+            (approved, ("audit", 0, "seq"), True),
+            (approved, ("audit", 1, "seq"), approved["payload"]["audit"][0]["seq"]),
+            (approved, ("report", "requires_review"), 1),
+        ]
+        for source, path, value in mutations:
+            with self.subTest(path=path, value=value):
+                forged = copy.deepcopy(source)
+                target = forged["payload"]
+                for part in path[:-1]:
+                    target = target[part]
+                target[path[-1]] = value
+                forged["sha256"] = checksum(forged["payload"])
+                with self.assertRaises(ValueError):
+                    verify(forged)
+        for row, seq in zip(approved["payload"]["audit"], (8, 12, 19)):
+            row["seq"] = seq
+        approved["sha256"] = checksum(approved["payload"])
+        self.assertTrue(verify(approved)["valid"])
+
     def test_cli_rejects_malformed_references_and_nonfinite_numbers(self):
         document = self.export().json()
         for bad_value in (["scan:missing", 7], float("nan")):
