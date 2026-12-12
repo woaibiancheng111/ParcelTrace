@@ -1,5 +1,15 @@
 # ParcelTrace｜仓配履约异常调查台
 
+## 导出并离线复核调查
+
+完成调查后，页面可下载 JSON 证据包，包含冻结快照、结论、证据引用、审批状态、工单和审计记录。也可访问 `GET /api/cases/{id}/evidence`；未调查返回 409。复核前先安装 `requirements.txt`，无需启动服务、数据库或模型：
+
+```sh
+python -m parcel.evidence PT-61021-evidence.json
+```
+
+命令检查 SHA256，并用相同业务策略离线重算结论与证据引用；内容被修改或结果与策略不一致时退出 1。摘要用于检测内容损坏，不是数字签名，不能证明源端或复核人身份，也不能防止他人重写整份快照。审批后的审计记录通过相同下载入口获得。
+
 ## v1.1：先对账，再调查
 
 **新版入口不是旧的 8766 页面。** Windows 双击 `lab.cmd`，打开 http://127.0.0.1:8767/lab.html 。它启动独立承运模拟服务（8768）与调查台（8767），数据库为 var/reconciliation.sqlite，不覆盖旧演示。真实模型模式：已安装 Ollama 和 qwen2.5:0.5b 时，运行 `.\lab.cmd --model`。Linux/macOS 安装 requirements.txt 后可用 `python lab.py`。本地演示，无身份认证，不要对公网开放。
@@ -62,14 +72,14 @@ python scripts/browser_check.py
 
 本机使用已安装 Chrome，设置 `$env:PARCEL_BROWSER_CHANNEL="chrome"` 可跳过下载浏览器。浏览器测试启动独立服务和临时数据库，不改动演示记录。
 
-- 20 项自动化测试通过，含 6 路并发调查、8 路并发审批（1 成功，7 个 409）、超时和非法工具降级、不可变回放、持久化。
+- 自动化测试含 6 路并发调查、8 路并发审批（1 成功，7 个 409）、超时和非法工具降级、不可变回放、持久化、分片对账和证据包离线复核。当前数量以测试命令输出为准。
 - [离线评测](docs/eval-result.json)：16 个手写场景 × 原始、逆序、重复投递、时间平移 = 64 个输入；部分变体等价，**不是 64 个独立样本**。结论和金标证据集合分别为 64/64。消融仅修改水位为“总是齐全”，其他策略不变，结论匹配降至 48/64；16 个变体把未知误判为异常。不可外推为生产准确率。
 - [模型实测](docs/model-smoke.json)：本机 Ollama / qwen2.5:0.5b 在 7 个示例中均选用过真实模型分支，无降级。这是接入冒烟，不是模型能力排行榜。设置模型环境变量后运行 `python -m scripts.model_smoke` 可重新检查。
 - [桌面截图](docs/workbench.png) / [移动截图](docs/mobile.png)：Chrome 完成调查、回放、审批、刷新持久化、移动端搜索与拒判。无生产流量或性能 SLA 声明。
 
 ## 发布与部署
 
-[GitHub Actions](.github/workflows/verify-release.yml) 在 push/PR 上跑 Windows/Linux 契约测试与评测、浏览器测试、容器健康检查。推送 v 前缀标签且所有检查通过后，生成源码 ZIP、SHA256 并发布 GitHub Release。**本机只创建本地仓库与标签，没有创建远程仓库、发布或触发云端部署。** 本地打包：`python scripts/package.py v1.0.0`。脚本只从提交归档，不含数据库、环境变量或虚拟环境。
+[GitHub Actions](.github/workflows/verify-release.yml) 在 push/PR 上跑 Windows/Linux 契约测试与评测、浏览器测试、容器健康检查。推送 v 前缀标签且所有检查通过后，生成源码 ZIP、SHA256 并发布 GitHub Release。远程执行状态以 Actions 记录为准。本地打包：`python scripts/package.py v1.0.0`。脚本只从提交归档，不含数据库、环境变量或虚拟环境。
 
 容器路径（本机 Docker daemon 未运行，未本地验证）：`docker build -t parceltrace .`，`docker run --rm -p 127.0.0.1:8766:8766 -v parceltrace-data:/app/var parceltrace`。无租户隔离或用户认证，复核人是演示用文本字段；不要直接暴露公网。
 

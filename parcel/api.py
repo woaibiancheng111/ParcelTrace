@@ -11,6 +11,7 @@ from .db import Store, Conflict, Missing
 from .model import Manifest, Review
 from .demo import demos
 from .replay import compare, Replay
+from .evidence import bundle
 
 from .handoff import Ask, answer, PlannerUnavailable
 from .reconcile import Reconciler, SourceError
@@ -75,6 +76,14 @@ def create_app(path=None, seed=True):
     @app.get("/api/cases/{id}")
     def detail(id: str):
         return app.state.store.detail(id)
+
+    @app.get("/api/cases/{id}/evidence")
+    def evidence(id: str):
+        document = bundle(app.state.store.detail(id))
+        return JSONResponse(
+            document,
+            headers={"Content-Disposition": f'attachment; filename="{document["payload"]["manifest"]["id"]}-evidence.json"'},
+        )
 
     @app.post("/api/cases/{id}/run")
     def run(id: str):
