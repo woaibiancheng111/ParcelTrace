@@ -102,6 +102,13 @@ ${r?.requires_review ? `<section><h3>处置建议：${esc(r.action)}</h3>${d.sta
   window.dispatchEvent(
     new CustomEvent("parcel:render", { detail: d.manifest.id }),
   );
+  if (r) {
+    const download = document.createElement("a");
+    download.className = "ref";
+    download.href = "/api/cases/" + encodeURIComponent(m.id) + "/evidence";
+    download.textContent = "下载调查证据包（JSON）";
+    $("#detail section").append(download);
+  }
   const run = $("#run");
   if (run) run.onclick = () => mutate(d.manifest.id, "run", undefined, run);
   const form = $("form");
