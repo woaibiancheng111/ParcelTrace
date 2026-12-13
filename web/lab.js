@@ -57,6 +57,7 @@ function render(s) {
     s.total +
     "</b>　" +
     (lost ? "缺口：" + lost : "无缺口") +
+    `</p><p>连续验证至第 ${s.watermark} 片，剩余 ${s.remaining_requests} 次补取（不含重试）` +
     "</p>" +
     (s.published
       ? ""

@@ -65,6 +65,15 @@ class ReconciliationTests(unittest.TestCase):
         self.assertTrue(self.ask("no_carrier_scan")["abstained"])
         self.assertEqual(self.client.get("/api/cases").json(), [])
 
+    def test_progress_counts_only_verified_ranges(self):
+        state = self.start("corrupt_once")
+        for watermark, remaining in [(2, 3), (2, 3), (6, 2), (9, 1), (12, 0)]:
+            self.assertEqual(state["watermark"], watermark)
+            self.assertEqual(state["remaining_requests"], remaining)
+            if remaining:
+                state = self.step(state).json()
+        self.assertTrue(state["published"])
+
     def test_corrupt_response_retry(self):
         s = self.start("corrupt_once")
         t = self.step(s).json()

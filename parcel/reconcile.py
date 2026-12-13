@@ -10,6 +10,8 @@ from .db import Missing, Conflict
 from .protocol import Offer, Packet, Seal, packet_hash, gaps
 from .model import Manifest, Scan
 
+MAX_PACKETS_PER_REQUEST = 4
+
 DDL = """
 CREATE TABLE IF NOT EXISTS rec_runs(id TEXT PRIMARY KEY, seal TEXT NOT NULL, mode TEXT NOT NULL,
  version INTEGER NOT NULL DEFAULT 1, published INTEGER NOT NULL DEFAULT 0);
@@ -125,6 +127,7 @@ class Reconciler:
                     "SELECT seq FROM rec_packets WHERE run=? ORDER BY seq", (rid,)
                 )
             ]
+            missing = gaps(len(s.hashes), set(seqs))
             return dict(
                 id=rid,
                 batch=s.batch,
@@ -132,7 +135,9 @@ class Reconciler:
                 mode=r["mode"],
                 total=len(s.hashes),
                 received=seqs,
-                gaps=gaps(len(s.hashes), set(seqs)),
+                gaps=missing,
+                watermark=missing[0][0] - 1 if missing else len(s.hashes),
+                remaining_requests=sum(1 + (hi - lo) // MAX_PACKETS_PER_REQUEST for lo, hi in missing),
                 published=bool(r["published"]),
                 closed_at=s.closed_at,
                 cases=[
@@ -232,7 +237,7 @@ class Reconciler:
         if st["published"]:
             return st
         lo, end = st["gaps"][0]
-        hi = min(end, lo + 3)
+        hi = min(end, lo + MAX_PACKETS_PER_REQUEST - 1)
         # Network I/O stays outside the write transaction. A competing request may read twice,
         # but the CAS prevents stale responses publishing or overwriting verified progress.
         error = None
